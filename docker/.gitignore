@@ -1,0 +1,11 @@
+# Runtime / artifacts
+out/
+hf/
+cache/
+tmp/
+request*.json
+*.wav
+
+# Voice refs (keep local)
+voices/
+

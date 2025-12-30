@@ -1,0 +1,52 @@
+name: radiox-tts
+
+services:
+  tts:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: radiox-tts:local
+    restart: unless-stopped
+    environment:
+      - PORT=8088
+      - OUTPUT_DIR=/data/out
+      - VOICES_DIR=/data/voices
+      - HF_HOME=/data/hf
+      - XDG_CACHE_HOME=/data/cache
+      - MAX_TEXT_CHARS=2000
+      - JOB_TTL_SECONDS=0
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - ./out:/data/out
+      - ./voices:/data/voices:ro
+      - ./hf:/data/hf
+      - ./cache:/data/cache
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health').read()"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  # Optional: run cloudflared as sidecar (recommended when you want a single-compose deployment)
+  cloudflared:
+    image: cloudflare/cloudflared:2025.12.0
+    restart: unless-stopped
+    depends_on:
+      tts:
+        condition: service_healthy
+    profiles: ["tunnel"]
+    environment:
+      # Create a Cloudflare Tunnel and set the token as an env var on the host.
+      - TUNNEL_TOKEN
+    command: ["tunnel", "run"]
+

@@ -1,0 +1,30 @@
+fastapi==0.115.6
+uvicorn[standard]==0.30.6
+pydantic==2.10.4
+anyio==4.7.0
+
+# Chatterbox runtime deps (we install chatterbox-tts itself with --no-deps in the Dockerfile)
+# chatterbox-tts 0.1.6 expects numpy < 1.26
+numpy==1.25.2
+librosa==0.11.0
+transformers==4.46.3
+diffusers==0.29.0
+resemble-perth==1.0.1
+conformer==0.3.2
+safetensors==0.5.3
+
+# Text normalization helpers used by chatterbox-tts (avoid pulling optional spacy-pkuseg/gradio)
+pykakasi==2.3.0
+jaconv==0.4.1
+omegaconf==2.3.0
+
+# s3tokenizer runtime deps (install s3tokenizer with --no-deps in the Dockerfile to avoid pre-commit)
+onnx==1.20.0
+tqdm==4.67.1
+einops==0.8.1
+
+# NOTE: torch/torchaudio come from the base image (pytorch/pytorch)
+
+# torchaudio >=2.9 uses torchcodec for encoding/decoding
+torchcodec==0.9.1
+
